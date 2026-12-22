@@ -1,10 +1,12 @@
 # smsmax-rust
 
+[![crates.io](https://img.shields.io/crates/v/smsmax.svg)](https://crates.io/crates/smsmax) [![docs.rs](https://docs.rs/smsmax/badge.svg)](https://docs.rs/smsmax)
+
 Async Rust client for the [SMSMAX](https://smsmax.io/v1/docs.md) API v1: send SMS to Thai mobile numbers, read delivery results, check credits, and send and verify OTPs. Validates documented limits before sending, never logs, never retries on its own, and takes the API key from the caller.
 
 ```toml
 [dependencies]
-smsmax = { git = "https://github.com/exasms/smsmax-rust" }
+smsmax = "0.1"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
