@@ -1,0 +1,22 @@
+[package]
+name = "smsmax"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Async Rust client for the SMSMAX API v1 (send SMS to Thai mobiles, delivery results, credit balance, OTP)"
+license = "MIT"
+readme = "README.md"
+repository = "https://github.com/exasms/smsmax-rust"
+documentation = "https://docs.rs/smsmax"
+keywords = ["sms", "smsmax", "otp", "thailand", "api"]
+categories = ["api-bindings", "web-programming::http-client"]
+
+[dependencies]
+reqwest = { version = "0.13.5", default-features = false, features = ["json", "query", "rustls", "http2"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread"] }
+wiremock = "0.6.5"
