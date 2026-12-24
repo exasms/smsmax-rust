@@ -2,11 +2,11 @@
 
 [![crates.io](https://img.shields.io/crates/v/smsmax.svg)](https://crates.io/crates/smsmax) [![docs.rs](https://docs.rs/smsmax/badge.svg)](https://docs.rs/smsmax)
 
-Async Rust client for the [SMSMAX](https://smsmax.io/v1/docs.md) API v1: send SMS to Thai mobile numbers, read delivery results, check credits, and send and verify OTPs. Validates documented limits before sending, never logs, never retries on its own, and takes the API key from the caller.
+Async Rust client for the [SMSMAX](https://smsmax.io/v1/docs.md) API v1: send SMS to Thai mobile numbers, read delivery results, check credits and blocked words, and send and verify OTPs. Validates documented limits before sending, never logs, never retries on its own, and takes the API key from the caller.
 
 ```toml
 [dependencies]
-smsmax = "0.1"
+smsmax = "0.2"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 
@@ -20,6 +20,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 | `GET /v1/messages/{id}/recipients` | `messages.read` | `client.messages().recipients(id, &RecipientQuery)` |
 | `GET /v1/balance` | `reports.read` | `client.balance()` |
 | `GET /v1/status` | `reports.read` | `client.status()` |
+| `GET /v1/blocked-words` | `reports.read` | `client.blocked_words()` |
 | `POST /v1/otp/send` | `otp.send` | `client.otp().send(&SendOtp)` |
 | `POST /v1/otp/verify` | `otp.send` | `client.otp().verify(id, pin)` |
 | `GET /v1/otp` | `otp.read` | `client.otp().list(&OtpQuery)` |
@@ -88,6 +89,17 @@ SMSMAX has no webhooks. Poll no more often than every 30 seconds; receipts can t
 ### Cost
 
 One credit is one segment. `smsmax::segments::count(text)` estimates it before sending: 160 characters of plain English, or 70 as soon as there is one Thai character or emoji (153 and 67 per segment when split). `credits_reserved` in the answer is the real number.
+
+### Blocked words
+
+```rust
+let blocked = client.blocked_words().await?; // changes nothing
+if let Some(word) = blocked.words.iter().find(|w| text.contains(w.as_str())) {
+    println!("cannot send: {word}");
+}
+```
+
+The list covers SMS and OTP messages and changes over time: fetch it about once an hour and keep a copy. SMSMAX also catches words that are spaced out or written with look-alike letters, so this check can miss some. Always handle `ErrorCode::ContentBlocked` too; `ApiError::blocked_words()` has the words that were found.
 
 ## OTP
 

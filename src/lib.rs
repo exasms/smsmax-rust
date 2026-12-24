@@ -9,6 +9,7 @@
 //! | `GET /v1/messages/{id}/recipients` | [`MessagesApi::recipients`](messages::MessagesApi::recipients) |
 //! | `GET /v1/balance` | [`Client::balance`] |
 //! | `GET /v1/status` | [`Client::status`] |
+//! | `GET /v1/blocked-words` | [`Client::blocked_words`] |
 //! | `POST /v1/otp/send` | [`OtpApi::send`](otp::OtpApi::send) |
 //! | `POST /v1/otp/verify` | [`OtpApi::verify`](otp::OtpApi::verify) |
 //! | `GET /v1/otp` | [`OtpApi::list`](otp::OtpApi::list) |
@@ -64,7 +65,7 @@ pub mod phone;
 pub mod segments;
 mod validate;
 
-pub use account::{Balance, PlatformState, PlatformStatus};
+pub use account::{Balance, BlockedWords, PlatformState, PlatformStatus};
 pub use client::{API_KEY_ENV, Client, ClientBuilder, DEFAULT_BASE_URL};
 pub use error::{ApiError, Error, ErrorCode, FieldError, RateLimit, Result};
 pub use page::Page;

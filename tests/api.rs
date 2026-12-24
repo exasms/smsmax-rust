@@ -390,6 +390,24 @@ async fn platform_status() {
     assert!(status.message.unwrap().contains("15:00"));
 }
 
+#[tokio::test]
+async fn blocked_words() {
+    let (server, client) = setup().await;
+    Mock::given(method("GET"))
+        .and(path("/v1/blocked-words"))
+        .and(header("authorization", "Bearer sk_live_testkey"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "data": { "words": ["คาสิโน", "แทงบอล", "บาคาร่า"], "total": 3 }
+        })))
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let blocked = client.blocked_words().await.unwrap();
+    assert_eq!(blocked.words, ["คาสิโน", "แทงบอล", "บาคาร่า"]);
+    assert_eq!(blocked.total, 3);
+}
+
 // --- otp --------------------------------------------------------------------
 
 #[tokio::test]

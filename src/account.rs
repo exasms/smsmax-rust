@@ -1,4 +1,4 @@
-//! Credit balance and platform status.
+//! Credit balance, platform status and blocked words.
 
 use serde::Deserialize;
 
@@ -46,4 +46,15 @@ pub struct PlatformStatus {
     pub since: Option<String>,
     /// When this answer was made (ISO 8601, UTC).
     pub checked_at: String,
+}
+
+/// Words a message may not contain, from
+/// [`Client::blocked_words`](crate::Client::blocked_words).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[non_exhaustive]
+pub struct BlockedWords {
+    /// Every blocked word, in alphabetical order.
+    pub words: Vec<String>,
+    /// How many words there are.
+    pub total: u64,
 }

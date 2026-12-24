@@ -9,7 +9,7 @@ use reqwest::{Method, RequestBuilder};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
-use crate::account::{Balance, PlatformStatus};
+use crate::account::{Balance, BlockedWords, PlatformStatus};
 use crate::error::{ApiError, Error, Result};
 use crate::messages::MessagesApi;
 use crate::otp::OtpApi;
@@ -98,6 +98,18 @@ impl Client {
     /// `GET /v1/status`, scope `reports.read`. Once a minute is plenty.
     pub async fn status(&self) -> Result<PlatformStatus> {
         self.data(self.request(Method::GET, "/status")).await
+    }
+
+    /// Every word an SMS or OTP message may not contain right now, to warn your
+    /// users before sending. `GET /v1/blocked-words`, scope `reports.read`.
+    ///
+    /// The list changes: fetch it about once an hour and keep a copy. A word
+    /// counts even inside a longer one, and SMSMAX also catches words that are
+    /// spaced out or written with look-alike letters, so a plain comparison can
+    /// miss some. Always handle
+    /// [`ErrorCode::ContentBlocked`](crate::ErrorCode::ContentBlocked) too.
+    pub async fn blocked_words(&self) -> Result<BlockedWords> {
+        self.data(self.request(Method::GET, "/blocked-words")).await
     }
 
     /// Base URL requests are sent to, without a trailing slash.
